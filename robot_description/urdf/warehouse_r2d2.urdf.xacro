@@ -15,12 +15,11 @@
   <material name="white">
     <color rgba="1 1 1 1"/>
   </material>
-  <!-- Цвет корпуса -->
+
   <gazebo reference="base_link">
       <material>Gazebo/Blue</material>
   </gazebo>
 
-  <!-- Цвет ног -->
   <gazebo reference="right_leg">
       <material>Gazebo/White</material>
   </gazebo>
@@ -29,7 +28,6 @@
       <material>Gazebo/White</material>
   </gazebo>
 
-  <!-- Цвет оснований -->
   <gazebo reference="right_base">
       <material>Gazebo/White</material>
   </gazebo>
@@ -38,22 +36,25 @@
       <material>Gazebo/White</material>
   </gazebo>
 
-  <!-- Цвет головы -->
   <gazebo reference="head">
       <material>Gazebo/White</material>
   </gazebo>
 
-  <!-- Цвет объектива -->
   <gazebo reference="camera_link">
       <material>Gazebo/Black</material>
   </gazebo>
+
+  <gazebo reference="lidar_link">
+      <material>Gazebo/Black</material>
+  </gazebo>
+  
 <xacro:macro name="wheel" params="name parent x">
 
     <link name="${name}">
         <visual>
             <origin xyz="0 0 0" rpy="1.57075 0 0"/>
             <geometry>
-                <cylinder length="0.1" radius="0.035"/>
+                <cylinder length="0.03" radius="0.035"/>
             </geometry>
             <material name="black"/>
         </visual>
@@ -61,7 +62,7 @@
         <collision>
             <origin xyz="0 0 0" rpy="1.57075 0 0"/>
             <geometry>
-                <cylinder length="0.1" radius="0.035"/>
+                <cylinder length="0.03" radius="0.035"/>
             </geometry>
         </collision>
 
@@ -69,12 +70,12 @@
             <origin xyz="0 0 0" rpy="0 0 0"/>
             <mass value="0.1"/>
             <inertia
-                ixx="0.000113958"
+                ixx="0.000038125"
                 ixy="0"
                 ixz="0"
                 iyy="0.00006125"
                 iyz="0"
-                izz="0.000113958"/>
+                izz="0.000038125"/>
         </inertial>
     </link>
 
@@ -89,12 +90,60 @@
         <limit effort="3.0" velocity="20.0"/>
     </joint>
     
-    <gazebo reference="${name}">
-        <material>Gazebo/Black</material>
-    </gazebo>
+	<gazebo reference="${name}">
+    		<material>Gazebo/Black</material>
+    		<mu1>0.6</mu1>
+            <mu2>0.6</mu2>
+	</gazebo>
 
 </xacro:macro>
 
+<xacro:macro name="caster" params="name parent x">
+    <link name="${name}">
+        <visual>
+            <geometry>
+                <sphere radius="0.035"/>
+            </geometry>
+            <material name="black"/>
+        </visual>
+
+        <collision>
+            <geometry>
+                <sphere radius="0.035"/>
+            </geometry>
+        </collision>
+
+        <inertial>
+            <mass value="0.1"/>
+            <inertia
+                ixx="0.000049"
+                ixy="0"
+                ixz="0"
+                iyy="0.000049"
+                iyz="0"
+                izz="0.000049"/>
+        </inertial>
+    </link>
+
+    <joint name="${name}_joint" type="fixed">
+        <parent link="${parent}"/>
+        <child link="${name}"/>
+        <origin xyz="${x} 0 -0.085" rpy="0 0 0"/>
+    </joint>
+
+    <gazebo reference="${name}">
+        <mu1>0.001</mu1>
+        <mu2>0.001</mu2>
+    </gazebo>
+</xacro:macro>
+<!-- Виртуальная система координат ведущей оси -->
+<link name="drive_axle"/>
+
+<joint name="drive_axle_to_base_link" type="fixed">
+    <parent link="drive_axle"/>
+    <child link="base_link"/>
+    <origin xyz="-0.133333333333 0 0" rpy="0 0 0"/>
+</joint>
   <link name="base_link">
     <visual>
       <geometry>
@@ -123,6 +172,107 @@
             izz="0.1"/>
     </inertial>
   </link>
+
+<link name="mast_link">
+
+    <visual>
+        <geometry>
+            <cylinder radius="0.01" length="0.28"/>
+        </geometry>
+        <material name="mast_gray">
+            <color rgba="0.6 0.6 0.6 1"/>
+        </material>
+    </visual>
+
+    <inertial>
+        <mass value="0.05"/>
+        <inertia
+            ixx="0.00005" ixy="0" ixz="0"
+            iyy="0.00005" iyz="0"
+            izz="0.00001"/>
+    </inertial>
+
+</link>
+
+<joint name="lidar_joint" type="fixed">
+
+    <parent link="mast_link"/>
+    <child link="lidar_link"/>
+
+    <origin xyz="0 0 0.17" rpy="0 0 0"/>
+
+</joint>
+
+<gazebo reference="lidar_link">
+
+    <sensor name="lidar_sensor" type="ray">
+        <always_on>true</always_on>
+        <visualize>false</visualize>
+        <update_rate>5</update_rate>
+
+        <ray>
+            <scan>
+                <horizontal>
+                    <samples>360</samples>
+                    <resolution>1</resolution>
+                    <min_angle>-3.14159</min_angle>
+                    <max_angle>3.14159</max_angle>
+                </horizontal>
+
+                <vertical>
+                    <samples>16</samples>
+                    <resolution>1</resolution>
+                    <min_angle>-0.2618</min_angle>
+                    <max_angle>0.2618</max_angle>
+                </vertical>
+            </scan>
+
+            <range>
+                <min>0.15</min>
+                <max>10.0</max>
+                <resolution>0.01</resolution>
+            </range>
+        </ray>
+
+        <plugin name="lidar_ros_plugin"
+                filename="libgazebo_ros_ray_sensor.so">
+
+            <ros>
+                <remapping>~/out:=/lidar/points</remapping>
+            </ros>
+
+            <output_type>sensor_msgs/PointCloud2</output_type>
+            <frame_name>lidar_link</frame_name>
+
+        </plugin>
+    </sensor>
+
+</gazebo>
+
+<link name="lidar_link">
+
+    <visual>
+        <geometry>
+            <cylinder radius="0.06" length="0.06"/>
+        </geometry>
+        <material name="black"/>
+    </visual>
+
+    <inertial>
+        <mass value="0.1"/>
+        <inertia
+            ixx="0.0002" ixy="0" ixz="0"
+            iyy="0.0002" iyz="0"
+            izz="0.0002"/>
+    </inertial>
+
+</link>
+
+<joint name="mast_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="mast_link"/>
+    <origin xyz="0 0 0.39" rpy="0 0 0"/>
+</joint>
 
   <link name="right_leg">
     <visual>
@@ -200,7 +350,7 @@
              parent="right_base"
              x="0.133333333333"/>
 
-<xacro:wheel name="right_back_wheel"
+<xacro:caster name="right_back_wheel"
              parent="right_base"
              x="-0.133333333333"/>
 
@@ -279,7 +429,7 @@
              parent="left_base"
              x="0.133333333333"/>
 
-<xacro:wheel name="left_back_wheel"
+<xacro:caster name="left_back_wheel"
              parent="left_base"
              x="-0.133333333333"/>
 
@@ -367,19 +517,7 @@
         <state_interface name="velocity"/>
     </joint>
 
-    <joint name="left_back_wheel_joint">
-        <command_interface name="velocity"/>
-        <state_interface name="position"/>
-        <state_interface name="velocity"/>
-    </joint>
-
     <joint name="right_front_wheel_joint">
-        <command_interface name="velocity"/>
-        <state_interface name="position"/>
-        <state_interface name="velocity"/>
-    </joint>
-
-    <joint name="right_back_wheel_joint">
         <command_interface name="velocity"/>
         <state_interface name="position"/>
         <state_interface name="velocity"/>

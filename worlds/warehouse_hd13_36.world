@@ -764,6 +764,12 @@
       <allow_auto_disable>1</allow_auto_disable>
       <pose>0 3.605 0 0 0 0</pose>
     </model>
+    <plugin name="gazebo_ros_state" filename="libgazebo_ros_state.so">
+        <ros>
+            <namespace>/gazebo</namespace>
+        </ros>
+        <update_rate>20.0</update_rate>
+    </plugin>
   
     <include>
       <uri>model://stag_hd13_000</uri>
