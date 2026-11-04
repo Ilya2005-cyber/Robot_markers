@@ -572,8 +572,27 @@ def generate_launch_description():
         DeclareLaunchArgument(
             "database_path",
             default_value=default_database,
-            description="SQLite database for this 3D mapping run",
         ),
+
+        Node(
+            package="rtabmap_odom",
+            executable="icp_odometry",
+            name="icp_odometry",
+            output="screen",
+            parameters=[{
+                "use_sim_time": True,
+                "frame_id": "drive_axle",
+                "odom_frame_id": "icp_odom",
+                "publish_tf": True,
+                "Reg/Force3DoF": ParameterValue("true", value_type=str),
+                "Icp/VoxelSize": ParameterValue("0.05", value_type=str),
+            }],
+            remappings=[
+                ("scan_cloud", "/lidar/points"),
+                ("odom", "/icp_odom"),
+            ],
+        ),
+
         Node(
             package="rtabmap_slam",
             executable=executable,
@@ -581,9 +600,11 @@ def generate_launch_description():
             output="screen",
             parameters=[
                 _with_explicit_string_types(PARAMETERS),
-                {"database_path": ParameterValue(
-                    LaunchConfiguration("database_path"), value_type=str
-                )},
+                {
+                    "database_path": LaunchConfiguration("database_path"),
+                    "odom_frame_id": "",
+                    "subscribe_odom": True,
+                },
             ],
             remappings=[
                 ("scan_cloud", "/lidar/points"),

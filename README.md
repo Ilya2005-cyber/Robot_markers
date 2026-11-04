@@ -287,3 +287,19 @@ tf2_echo — проверка преобразований между систе
 Переход на лидарную ICP-одометрию позволил получить визуально более устойчивую карту без выраженного дублирования стеллажей после нескольких проездов.
 
 В процессе работы я получил практический опыт диагностики топиков и узлов ROS 2, настройки параметров SLAM, анализа облаков точек, использования TF и сопоставления данных лидара.
+
+Запуск gazebo
+source /opt/ros/humble/setup.bash
+ros2 launch ~/Robot_markers/launch/warehouse.launch.py
+
+запуск лидарной одометрии и rtabmap
+source /opt/ros/humble/setup.bash
+ros2 launch ~/Robot_markers/launch/rtabmap_3d_icp.launch.py
+
+запуск rviz
+source /opt/ros/humble/setup.bash
+rviz2
+
+запуск интерфейса управления
+source /opt/ros/humble/setup.bash
+ros2 run rqt_robot_steering rqt_robot_steering
