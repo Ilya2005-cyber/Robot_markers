@@ -1,4 +1,4 @@
-"""3D-карта склада в RTAB-Map по 3D-лидару и колёсной одометрии.
+"""3D-карта склада в RTAB-Map: только лидарная ICP-одометрия для SLAM.
 
 Основа: присланный rtabmap_current.yaml. Изменение алгоритма:
 RGBD/NeighborLinkRefining="true" — ICP уточняет последовательные связи.
@@ -8,10 +8,11 @@ Reg/Force3DoF="true" — движение робота по ровному по�
 максимальная линейная поправка ICP — 0.3 м.
 
 Запуск:
-  ros2 launch /home/ilya/Robot_markers/launch/rtabmap_3d_mapping.launch.py
+  ros2 launch ~/Robot_markers/launch/rtabmap_3d_icp.launch.py
 
 Предыдущий процесс RTAB-Map должен быть остановлен; Gazebo, контроллер
-и robot_state_publisher должны работать. Карта публикуется в /cloud_map.
+движения и robot_state_publisher должны работать. Контроллер колёс
+не используется как источник одометрии для SLAM. Карта публикуется в /cloud_map.
 Каждый обычный запуск использует новую базу ~/.ros/rtabmap_3d_icp_<время>.db.
 Явную базу можно передать аргументом database_path:=/полный/путь/карта.db.
 Удаление базы при запуске отключено.
@@ -574,6 +575,7 @@ def generate_launch_description():
             default_value=default_database,
         ),
 
+        # Единственный источник одометрии для SLAM — 3D-лидар + ICP.
         Node(
             package="rtabmap_odom",
             executable="icp_odometry",
@@ -593,6 +595,7 @@ def generate_launch_description():
             ],
         ),
 
+        # RTAB-Map подписывается только на /icp_odom, а не на одометрию колёс.
         Node(
             package="rtabmap_slam",
             executable=executable,

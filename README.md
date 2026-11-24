@@ -296,9 +296,9 @@ ros2 launch ~/Robot_markers/launch/warehouse.launch.py
 source /opt/ros/humble/setup.bash
 ros2 launch ~/Robot_markers/launch/rtabmap_3d_icp.launch.py
 
-запуск rviz
+запуск rviz с временем Gazebo
 source /opt/ros/humble/setup.bash
-rviz2
+rviz2 --ros-args -p use_sim_time:=true
 
 запуск интерфейса управления
 source /opt/ros/humble/setup.bash
