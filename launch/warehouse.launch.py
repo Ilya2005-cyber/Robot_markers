@@ -14,6 +14,54 @@ def generate_launch_description():
     # Корневая папка нашего проекта
     project_dir = Path(__file__).resolve().parent.parent
 
+    # Отдельные настройки для каждого джойстика
+    base_config = project_dir / '.rqt' / 'base'
+    head_config = project_dir / '.rqt' / 'head'
+
+    base_config.mkdir(parents=True, exist_ok=True)
+    head_config.mkdir(parents=True, exist_ok=True)
+
+
+    # Джойстик движения робота
+    base_steering = ExecuteProcess(
+        cmd=[
+            'env', '-u', 'GTK_PATH',
+            'ros2', 'run',
+            'rqt_robot_steering', 'rqt_robot_steering',
+            '--ros-args',
+            '-r', '/cmd_vel:=/diff_drive_controller/cmd_vel_unstamped'
+        ],
+        additional_env={
+            'XDG_CONFIG_HOME': str(base_config)
+        },
+        output='screen'
+    )
+
+
+    # Джойстик поворота головы
+    head_steering = ExecuteProcess(
+        cmd=[
+            'env', '-u', 'GTK_PATH',
+            'ros2', 'run',
+            'rqt_robot_steering', 'rqt_robot_steering',
+            '--ros-args',
+            '-r', '/cmd_vel:=/head/cmd_vel'
+        ],
+        additional_env={
+            'XDG_CONFIG_HOME': str(head_config)
+        },
+        output='screen'
+    )
+
+    # Узел преобразования команд джойстика в угол головы
+    head_teleop = ExecuteProcess(
+        cmd=[
+            'python3',
+            str(project_dir / 'scripts' / 'head_teleop.py')
+        ],
+        output='screen'
+    )
+
     # Пути к файлам
     world_file = project_dir / "worlds" / "warehouse_hd13_36.world"
     xacro_file = project_dir / "robot_description" / "urdf" / "warehouse_r2d2.urdf.xacro"
@@ -95,6 +143,17 @@ def generate_launch_description():
         ],
         output="screen"
     )
+    # Запускаем контроллер, управляющий головой
+    head_spawner = Node(
+        package="controller_manager",
+        executable="spawner",
+        arguments=[
+            "head_controller",
+            "-c", "/controller_manager"
+        ],
+        output="screen"
+    )
+
     return LaunchDescription([
         gazebo_models,
         gazebo,
@@ -105,4 +164,9 @@ def generate_launch_description():
         ),
         joint_state_spawner,
         diff_drive_spawner,
+        head_spawner,
+
+        head_teleop,
+        head_steering,
+        base_steering,
     ])

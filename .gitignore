@@ -1,0 +1,20 @@
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# ROS 2 / colcon
+build/
+install/
+log/
+
+# Local rqt settings
+.rqt/
+
+# IDE
+.vscode/
+.idea/
+
+# Temporary files
+*.swp
+*~
