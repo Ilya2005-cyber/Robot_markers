@@ -1,0 +1,6 @@
+*.pyc
+src/stag_ros2_enhanced/markers/*
+src/stag_ros2_enhanced/output/*
+src/logging_files/output/*
+gathered_data/*
+analysis_results/*

@@ -1,0 +1,58 @@
+# STag Detector Node Parameters
+
+/**:
+  ros__parameters:
+    
+    # ===== Image Topics =====
+    image_topic: '/front_camera/image_raw'
+    camera_info_topic: '/front_camera/camera_info'
+    
+    # ===== Detection Parameters =====
+    # Marker type: HD17, HG13, HC21, HO17, etc.
+    marker_type: 'HD13'
+    
+    # Error correction level (-1 for auto/maximum)
+    error_correction: -1
+    
+    # ===== Marker Physical Properties =====
+    # Marker size in meters (required only for TF broadcasting and visualization labels)
+    # Set to 0.0 if not needed (detection works without it)
+    marker_size: 0.09
+    
+    # ===== Visualization =====
+    # Publish detection visualization image
+    show_detection: true
+    
+    # Topic for detection visualization
+    detection_image_topic: '~/detection_image'
+    
+    # Show rejected marker candidates in visualization
+    show_rejected: true
+    
+    # ===== TF Broadcasting =====
+    # Enable TF broadcasting for detected markers (requires marker_size > 0 and camera_info)
+    # WARNING: Keep this false until you verify camera calibration and marker size are correct!
+    publish_tf: true
+    
+    # Camera frame for TF parent
+    camera_frame: 'camera_optical_frame'
+    
+    # Prefix for marker frame names (e.g., stag_marker_0, stag_marker_1)
+    marker_frame_prefix: 'stag_marker_'
+    
+    # ===== Marker Tracking =====
+    # Enable marker tracking for stable detections
+    enable_marker_tracking: true
+    
+    # Distance threshold for duplicate detection filtering (pixels)
+    tracking_distance_threshold: 10.0
+    
+    # Timeout for marker detection history (seconds)
+    tracking_timeout: 0.5
+    
+    # ===== Statistics =====
+    # Publish detection statistics
+    publish_statistics: true
+    
+    # Statistics update rate (Hz)
+    statistics_update_rate: 1.0
